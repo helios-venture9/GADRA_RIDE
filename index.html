@@ -37,7 +37,7 @@ dialog{border:0;border-radius:20px;width:min(94vw,440px);padding:18px;max-height
 <dialog id="ownD"><form id="ownF"><div class="row"><b>अपनी गाड़ी जोड़ें</b><button type="button" class="l" onclick="ownD.close()">✕</button></div><input name="driver" placeholder="मालिक / ड्राइवर का नाम *" required><input name="phone" type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="मोबाइल नंबर *" required><select name="category"><option value="taxi">कमर्शियल टैक्सी</option><option value="private">प्राइवेट कार</option><option value="goods">मालवाहक (पिकअप)</option></select><input name="name" placeholder="गाड़ी मॉडल *" required><input name="number" placeholder="गाड़ी नंबर *" required><input name="rate" placeholder="किराया (जैसे ₹14/किमी) *" required><button>लिस्ट में जोड़ें</button></form></dialog>
 <dialog id="authD"><form id="authF"><div class="row"><b>एडमिन लॉगिन</b><button type="button" class="l" onclick="authD.close()">✕</button></div><input name="id" placeholder="यूज़र आईडी" required><input name="pass" type="password" placeholder="पासवर्ड" required><button class="o">लॉगिन करें</button></form></dialog>
 <script>
-const FIREBASE_DB_URL="यहाँ_अपना_FIREBASE_URL_डालें";
+const FIREBASE_DB_URL="https://gadra-ride-68b43-default-rtdb.asia-southeast1.firebasedatabase.app";
 const ADMIN_ID="admin",ADMIN_PASS="gadra123"; // पासवर्ड ज़रूर बदलें
 const live=FIREBASE_DB_URL.startsWith("https://");
 const $=id=>document.getElementById(id),val=f=>Object.fromEntries(new FormData(f));

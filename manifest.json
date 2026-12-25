@@ -1,0 +1,15 @@
+json{
+  "name": "Gadra Ride & Load Hub",
+  "short_name": "Gadra Ride",
+  "start_url": "/GADRA_RIDE/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e40af",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/744/744465.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

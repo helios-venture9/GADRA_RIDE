@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f172a"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>गडरा रोड राइड एंड लोड हब</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Noto Sans Devanagari',system-ui,sans-serif;background:#f8fafc;color:#0f172a}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #e2e8f0;display:flex;gap:6px;align-items:center;padding:10px 14px}header b{flex:1}
+.hero{background:linear-gradient(135deg,#0f172a,#7c2d12);color:#fff;padding:28px 16px}.hero h1{margin:0 0 6px;font-size:28px}
+main,.in{max-width:900px;margin:auto}main{padding:14px}h2{font-size:20px;margin:26px 0 10px}
+button,.b{border:0;border-radius:12px;padding:11px 14px;font:700 14px inherit;font-family:inherit;background:#0f172a;color:#fff;text-decoration:none;display:inline-block;cursor:pointer;text-align:center}
+.o{background:#ea580c}.g{background:#059669}.r{background:#dc2626}.l{background:#e2e8f0;color:#0f172a}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid #cbd5e1;border-radius:12px;font:14px inherit;background:#fff;color:#0f172a}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:10px;overflow-x:auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{white-space:nowrap}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left;white-space:nowrap}
+dialog{border:0;border-radius:20px;width:min(94vw,440px);padding:18px;max-height:90vh}dialog::backdrop{background:#0f172ab3}
+[hidden]{display:none!important}small{color:#64748b}
+</style></head><body>
+<header><b>🛺 गडरा रोड <span style="color:#ea580c">राइड एंड लोड</span><br><small id="mode">लोकल मोड</small></b>
+<button class="l" onclick="share()">शेयर</button><button id="login" onclick="authD.showModal()">लॉगिन</button><button id="logout" class="r" hidden onclick="setAdmin(0)">लॉगआउट</button></header>
+<section class="hero"><div class="in"><h1>गडरा रोड राइड एंड लोड हब</h1><p>टैक्सी, प्राइवेट गाड़ी और मालवाहक – सीधी बुकिंग, बिना दलाल।</p>
+<a class="b o" href="#cars">गाड़ी बुक करें</a> <button class="r" onclick="urgent()">अस्पताल / इमरजेंसी ट्रिप</button> <button class="g" onclick="ownD.showModal()">अपनी गाड़ी जोड़ें</button></div></section>
+<main>
+<section id="admin" hidden><h2>एडमिन पैनल</h2>
+<form class="card" id="setF"><label>बुकिंग शुल्क (₹)<input name="fee" type="number" min="0" required></label><label>आपकी UPI ID<input name="upi" required></label><button class="o">सेटिंग सेव करें</button> <button type="button" class="l" onclick="sync(1)">सिंक करें</button></form>
+<div class="card" id="aCars"></div><div class="card" id="aBook"></div></section>
+<h2 id="cars">उपलब्ध गाड़ियां और ड्राइवर</h2><input id="q" placeholder="बोलेरो, पिकअप, ड्राइवर खोजें..."><div class="tabs" id="tabs"></div><div class="grid" id="grid"></div>
+<h2>फिक्स किराया (गडरा रोड से)</h2><small>टोल, पार्किंग और बॉर्डर टैक्स अलग से।</small><div class="card"><table id="rates"></table></div>
+<h2>रेटिंग और रिव्यू</h2><form class="card" id="revF"><select name="rating"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select><input name="name" placeholder="आपका नाम" required><textarea name="comment" placeholder="अपनी राय लिखें" required></textarea><button>रेटिंग सबमिट करें</button></form><div id="revs"></div>
+</main>
+<dialog id="bookD"><div class="row"><b id="sel"></b><button class="l" onclick="bookD.close()">✕</button></div>
+<form id="bookF"><input name="cust" placeholder="आपका नाम *" required><input name="ph" type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="मोबाइल नंबर *" required><input name="from" placeholder="कहां से *" required><input name="to" placeholder="कहां जाना है *" required><input name="date" type="date" required>
+<div class="card">बुकिंग शुल्क ₹<span id="fee"></span> • <span id="upi"></span> <a class="b" id="pay">पे करें</a><input name="utr" placeholder="UTR नंबर (वैकल्पिक)"></div><button class="o">बुकिंग कन्फर्म करें</button></form>
+<div id="done" hidden><h3>बुकिंग तैयार है! ड्राइवर को भेजें:</h3><p id="sum"></p><a class="b g" id="wa" target="_blank">व्हाट्सऐप</a> <a class="b" id="call">कॉल करें</a></div></dialog>
+<dialog id="ownD"><form id="ownF"><div class="row"><b>अपनी गाड़ी जोड़ें</b><button type="button" class="l" onclick="ownD.close()">✕</button></div><input name="driver" placeholder="मालिक / ड्राइवर का नाम *" required><input name="phone" type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="मोबाइल नंबर *" required><select name="category"><option value="taxi">कमर्शियल टैक्सी</option><option value="private">प्राइवेट कार</option><option value="goods">मालवाहक (पिकअप)</option></select><input name="name" placeholder="गाड़ी मॉडल *" required><input name="number" placeholder="गाड़ी नंबर *" required><input name="rate" placeholder="किराया (जैसे ₹14/किमी) *" required><button>लिस्ट में जोड़ें</button></form></dialog>
+<dialog id="authD"><form id="authF"><div class="row"><b>एडमिन लॉगिन</b><button type="button" class="l" onclick="authD.close()">✕</button></div><input name="id" placeholder="यूज़र आईडी" required><input name="pass" type="password" placeholder="पासवर्ड" required><button class="o">लॉगिन करें</button></form></dialog>
+<script>
+const FIREBASE_DB_URL="यहाँ_अपना_FIREBASE_URL_डालें";
+const ADMIN_ID="admin",ADMIN_PASS="gadra123"; // पासवर्ड ज़रूर बदलें
+const live=FIREBASE_DB_URL.startsWith("https://");
+const $=id=>document.getElementById(id),val=f=>Object.fromEntries(new FormData(f));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('gr_'+k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem('gr_'+k,JSON.stringify(v))}catch{}};
+const V=(id,category,name,number,capacity,rate,driver,phone)=>({id,category,name,number,capacity,rate,driver,phone,hidden:false});
+let S={settings:get('settings',{fee:21,upi:'gadraride@upi'}),reviews:get('reviews',[]),bookings:get('bookings',[]),vehicles:get('vehicles',[
+V('tx-1','taxi','महिंद्रा स्कॉर्पियो S11','RJ-04-TA-4512','7 सीटर','₹16 / किमी','रामेश्वर बिश्नोई','9829011223'),
+V('tx-2','taxi','मारुति डिज़ायर','RJ-04-TA-7890','5 सीटर','₹11 / किमी','इमरान खान','9414022334'),
+V('pr-1','private','मारुति अर्टिगा','RJ-04-CA-9021','7 सीटर','₹2,500 / दिन','गजेंद्र सिंह','9610044556'),
+V('gd-1','goods','बोलेरो पिकअप','RJ-04-GA-6610','1.5 टन','₹18 / किमी','भंवर लाल','9828066778'),
+V('rt-1','return','जोधपुर → गडरा रोड (वापसी)','RJ-04-GA-8841','1.5 टन खाली','₹3,200 फिक्स','हरीश कुमार','9413099001')])};
+let cat='all',car,admin=get('admin',0);
+async function api(path,method,body){const r=await fetch(`${FIREBASE_DB_URL}/gadra_hub/${path}.json`,{method,body:body&&JSON.stringify(body)});if(!r.ok)throw 0;return r.json()}
+async function save(k,item){put(k,S[k]);if(live)try{await(item?api(k,'POST',item):api(k,'PUT',S[k]))}catch{alert('ऑनलाइन सेव नहीं हुआ। इंटरनेट जांचें।')}}
+async function sync(msg){if(!live){if(msg)alert('Firebase URL सेट नहीं है।');return}
+try{const d=await api('','GET')||{};for(const k in S)if(d[k]){S[k]=k=='settings'?d[k]:Object.values(d[k]);put(k,S[k])}$('mode').textContent='लाइव';render()}catch{if(msg)alert('सिंक नहीं हो पाया।')}}
+function render(){
+const t=$('q').value.toLowerCase();
+$('tabs').innerHTML=Object.entries({all:'सभी',taxi:'टैक्सी',private:'प्राइवेट कार',goods:'मालवाहक',return:'वापसी / खाली'}).map(([k,n])=>`<button class="${k==cat?'':'l'}" onclick="cat='${k}';render()">${n}</button>`).join('');
+$('grid').innerHTML=S.vehicles.filter(v=>!v.hidden&&(cat=='all'||v.category==cat)&&(v.name+v.driver+v.number).toLowerCase().includes(t)).map(v=>`<div class="card"><b>${esc(v.name)}</b><br><small>${esc(v.number)} • ${esc(v.capacity)}</small><div class="row"><b style="color:#ea580c">${esc(v.rate)}</b><span>${esc(v.driver)}</span></div><div class="row"><a class="b g" href="tel:+91${esc(v.phone)}">कॉल</a><button onclick="book('${esc(v.id)}')">अभी बुक करें</button></div></div>`).join('')||'<p>कोई गाड़ी नहीं मिली।</p>';
+const s=S.settings;$('fee').textContent=s.fee;$('upi').textContent=s.upi;$('pay').href=`upi://pay?pa=${encodeURIComponent(s.upi)}&pn=Gadra%20Ride&am=${+s.fee}&cu=INR`;$('setF').fee.value=s.fee;$('setF').upi.value=s.upi;
+$('revs').innerHTML=S.reviews.slice().sort((a,b)=>b.id-a.id).map(r=>`<div class="card"><b>${esc(r.name)}</b> ${'★'.repeat(+r.rating)}<br>${esc(r.comment)}</div>`).join('')||'<p>अभी कोई रिव्यू नहीं।</p>';
+$('admin').hidden=$('logout').hidden=!admin;$('login').hidden=!!admin;
+$('aCars').innerHTML=`<b>गाड़ियां: ${S.vehicles.length}</b>`+S.vehicles.map(v=>`<div class="row"><span>${esc(v.name)} (${esc(v.number)})</span><span><button class="l" onclick="hide('${esc(v.id)}')">${v.hidden?'दिखाएं':'छिपाएं'}</button> <button class="r" onclick="del('${esc(v.id)}')">हटाएं</button></span></div>`).join('');
+$('aBook').innerHTML=`<b>बुकिंग: ${S.bookings.length}</b><table>`+S.bookings.map(b=>`<tr><td>${esc(b.id)}</td><td>${esc(b.cust)} ${esc(b.ph)}</td><td>${esc(b.car)}</td><td>${esc(b.from)} → ${esc(b.to)}</td><td>${esc(b.date)}</td><td>UTR: ${esc(b.utr||'लंबित')}</td></tr>`).join('')+'</table>'}
+function book(id){car=S.vehicles.find(v=>v.id==id);if(!car)return;$('sel').textContent=car.name+' • '+car.driver;$('bookF').hidden=false;$('done').hidden=true;$('bookF').date.value=new Date().toLocaleDateString('en-CA');bookD.showModal()}
+function urgent(){const v=S.vehicles.find(v=>!v.hidden&&(v.category=='taxi'||v.category=='private'));v?book(v.id):alert('अभी कोई गाड़ी नहीं है। 108 पर कॉल करें।')}
+function hide(id){const v=S.vehicles.find(v=>v.id==id);v.hidden=!v.hidden;save('vehicles');render()}
+function del(id){if(confirm('गाड़ी हटाएं?')){S.vehicles=S.vehicles.filter(v=>v.id!=id);save('vehicles');render()}}
+function setAdmin(x){admin=x;put('admin',x);render()}
+function share(){const url=location.href,title='गडरा रोड राइड एंड लोड हब';navigator.share?navigator.share({title,url}).catch(()=>{}):open('https://wa.me/?text='+encodeURIComponent(title+' '+url))}
+const on=(id,fn)=>$(id).onsubmit=e=>{e.preventDefault();fn(val(e.target),e.target)};
+on('setF',d=>{S.settings={fee:+d.fee,upi:d.upi.trim()};save('settings');render();alert('सेव हो गया')});
+on('revF',(d,f)=>{const r={id:Date.now(),...d};S.reviews.push(r);save('reviews',r);f.reset();render()});
+on('ownF',(d,f)=>{S.vehicles.unshift({id:'n'+Date.now(),capacity:'—',hidden:false,...d});save('vehicles');f.reset();ownD.close();render()});
+on('authF',(d,f)=>{if(d.id==ADMIN_ID&&d.pass==ADMIN_PASS){setAdmin(1);f.reset();authD.close()}else alert('गलत आईडी या पासवर्ड!')});
+on('bookF',(d,f)=>{const b={id:'GR-'+Date.now().toString().slice(-6),...d,car:car.name};S.bookings.unshift(b);save('bookings',b);
+const msg=`नई बुकिंग ${b.id}\nगाड़ी: ${b.car}\nग्राहक: ${b.cust} (${b.ph})\nरूट: ${b.from} से ${b.to}\nतारीख: ${b.date}\nUTR: ${b.utr||'लंबित'}`;
+$('sum').textContent=msg;$('wa').href=`https://wa.me/91${car.phone}?text=${encodeURIComponent(msg)}`;$('call').href='tel:+91'+car.phone;f.reset();f.hidden=true;$('done').hidden=false});
+$('rates').innerHTML=['रूट,दूरी,सेडान,एसयूवी,पिकअप','बाड़मेर,~78 किमी,₹1300,₹1800,₹2200','जैसलमेर,~155 किमी,₹2600,₹3400,₹4000','जोधपुर,~270 किमी,₹4200,₹5500,₹6500','अहमदाबाद,~410 किमी,₹6800,₹8500,₹10500'].map(r=>'<tr><td>'+r.split(',').join('</td><td>')+'</td></tr>').join('');
+$('q').oninput=render;render();sync();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
